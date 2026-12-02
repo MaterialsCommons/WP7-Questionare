@@ -1,8 +1,8 @@
 {
-  "version": 18,
-  "project": "Materials Commons",
+  "version": 21,
+  "project": "MaterialsCommons",
   "title": "Infrastructure assessment questionnaire",
-  "scope": "This questionnaire assesses infrastructures that manage, expose, and enable the reuse of materials data and related digital research objects. Please provide your name, role/position, organisation and assessment date below.",
+  "scope": "This questionnaire assesses infrastructures that manage, expose, and enable the reuse of materials data and related digital research objects. Please provide your name, role/position, organisation and assessment date below. The name of the infrastructure is requested in Question 1.",
   "sections": [
     "Infrastructure & Governance",
     "Scientific Scope",
@@ -144,8 +144,8 @@
       "id": "s1q8",
       "section": "Infrastructure & Governance",
       "sectionIndex": 0,
-      "title": "Is the infrastructure willing to join the Materials Commons federation?",
-      "help": "Indicate willingness to participate in the Materials Commons federation, both technically (e.g. identity and access management, protocols, interoperability) and legally (e.g. licensing data for reuse).",
+      "title": "Is the infrastructure willing to join the MaterialsCommons federation?",
+      "help": "Indicate willingness to participate in the MaterialsCommons federation, both technically (e.g. identity and access management, protocols, interoperability) and legally (e.g. licensing data for reuse).",
       "type": "federation",
       "options": null
     },

@@ -1,5 +1,5 @@
 (async()=>{'use strict';
-const data=await (await fetch('questionnaire.json?v=18',{cache:'no-store'})).json();
+const data=await (await fetch('questionnaire.json?v=21',{cache:'no-store'})).json();
 const KEY='materials-commons-infrastructure-assessment-v6';
 let state={people:{},infrastructures:[],activeInfrastructureId:null,page:0,answers:{},resources:{},resourcesTab:false};
 try{const stored=JSON.parse(localStorage.getItem(KEY)||'null');if(stored)state={...state,...stored}}catch{}
@@ -227,7 +227,7 @@ function render(){survey.innerHTML='';
 function renderQuestions(){const sec=data.sections[state.page],h=E('section');h.append(E('h2',null,sec),E('p','muted',data.sectionPurposes[sec]||''));data.questions.filter(q=>q.section===sec).forEach((q,i)=>{const d=E('div','question');const heading=E('h3');
  if(q.id==='s1q8'){
   heading.append(document.createTextNode((i+1)+'. Is the infrastructure willing to join the '));
-  const link=E('a',null,'Materials Commons federation');
+  const link=E('a',null,'MaterialsCommons federation');
   link.href='https://www.materialscommons.eu/';link.target='_blank';link.rel='noopener noreferrer';
   heading.append(link,document.createTextNode('?'));
  }else heading.textContent=(i+1)+'. '+q.title;
@@ -261,13 +261,17 @@ function zipFiles(files){
  parts.push(...central,new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(size),...u32(offset),...u16(0)]));
  return new Blob(parts,{type:'application/zip'});
 }
-document.getElementById('saveBoth').onclick=async()=>{
+async function submitAssessment(){
+ if(!document.getElementById('gdprConsent').checked||document.getElementById('assessmentForm').hidden)return;
  const status=document.getElementById('exportStatus');
- const folder=document.querySelector('.preamble-sharepoint-link').href;
- const button=document.getElementById('saveBoth');
- button.disabled=true;save();
+ const buttons=[document.getElementById('saveBoth')];
+ buttons.forEach(b=>b.disabled=true);
+ const portal='https://dropzone.mcl.at/u/d/fb4204e0d25f4603bf88/';
+ // Reserve a tab during the click to avoid popup blocking after async PDF generation.
+ let uploadTab=null;
+ try{uploadTab=window.open('about:blank','_blank');if(uploadTab)uploadTab.opener=null;}catch(e){}
+ save();
  status.textContent='Preparing infrastructure answers and community resources for download…';
- const sharepointWindow=window.open(folder,'_blank');if(sharepointWindow)sharepointWindow.opener=null;
  try{
   const files=[],encoder=new TextEncoder();
   for(let index=0;index<state.infrastructures.length;index++){
@@ -281,9 +285,12 @@ document.getElementById('saveBoth').onclick=async()=>{
   const resourcePdfResult={version:data.version,assessment:state.people,answers:sharedResources.resources.map((entry,index)=>({section:'Awesome MaterialsCommons Resources',question:'Resource '+(index+1),questionId:'resource-'+(index+1),response:{Name:entry.name,Category:entry.category,Purpose:entry.purpose,Link:entry.link}}))};
   const resourcePdf=window.MaterialsCommonsPDF.makePdf(resourcePdfResult);
   files.push({name:'community-resources.pdf',bytes:new Uint8Array(await resourcePdf.arrayBuffer())});
-  download(zipFiles(files),respondentArchiveName());
-  status.textContent='ZIP downloaded with '+files.length+' files (JSON and PDF for each infrastructure, plus community resources JSON and PDF). IMPORTANT: Your assessment has NOT been submitted yet. Upload the downloaded ZIP file to the SharePoint folder to complete submission.'+(sharepointWindow===null?' If SharePoint did not open, use the link above.':'');
- }catch(err){status.textContent='Could not prepare the files: '+err.message}
- finally{button.disabled=false}
-};
+  const archiveName=respondentArchiveName();
+  download(zipFiles(files),archiveName);
+  status.textContent='ZIP download prepared. Your assessment has NOT been submitted. Upload '+archiveName+' on the Dropzone upload page and wait for confirmation.';
+  if(uploadTab&&!uploadTab.closed){uploadTab.location.replace(portal);}else{window.location.assign(portal);}
+ }catch(err){if(uploadTab&&!uploadTab.closed)uploadTab.close();status.textContent='Could not prepare the files: '+err.message}
+ finally{buttons.forEach(b=>b.disabled=false)}
+}
+document.getElementById('saveBoth').onclick=()=>submitAssessment();
 document.getElementById('prev').onclick=()=>{if(state.page>0){state.page--;save();render()}};document.getElementById('next').onclick=()=>{if(!state.resourcesTab&&state.page<data.sections.length-1){state.page++;save();render()}};document.getElementById('clear').onclick=()=>{if(confirm('Clear all locally saved answers for this assessment?')){localStorage.removeItem(KEY);location.reload()}};renderInfrastructureSelector();render();})();

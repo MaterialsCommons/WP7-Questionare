@@ -1,0 +1,1 @@
+OPTIONAL: Deploy the contents of this folder in the separate MaterialsCommons.github.io repository to provide a root GitHub Pages landing page. Do not confuse this with the questionnaire repository. Update questionnaire URL if the WP7 repository is renamed.
